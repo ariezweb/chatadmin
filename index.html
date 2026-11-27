@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asisten Budaya — Board Game Batik Nusantara</title>
+  <style>
+    :root {
+      --bg-page: #fdf8f2;
+      --bg-card: #ffffff;
+      --primary: #5c2c16;
+      --primary-dark: #3d1c0d;
+      --accent: #c88a2b;
+      --accent-soft: #f6ead6;
+      --text-main: #241914;
+      --text-muted: #6b5b52;
+      --border: #e6d7c3;
+      --user-bubble: #5c2c16;
+      --bot-bubble: #f7efe4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 12px;
+      line-height: 1.5;
+    }
+
+    .chat-container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(92, 44, 22, 0.08);
+      display: flex;
+      flex-direction: column;
+      height: min(640px, 92vh);
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .chat-header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .chat-header p {
+      font-size: 0.82rem;
+      color: #f4e5cd;
+      margin-top: 2px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chip {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #d9be94;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      max-width: 84%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      white-space: pre-line;
+      word-wrap: break-word;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bot-bubble);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .status-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 0 16px 8px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #cbb69a;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+    }
+
+    .send-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <h1>Asisten Budaya — Board Game Batik Nusantara</h1>
+      <p>Tanya seputar filosofi motif batik, upacara adat, dan panduan bermain phygital</p>
+    </div>
+
+    <div class="quick-prompts">
+      <button type="button" class="chip" data-prompt="Apa makna filosofis Batik Sidomukti dan upacara Dugderan?">
+        Batik Sidomukti &amp; Dugderan
+      </button>
+      <button type="button" class="chip" data-prompt="Bagaimana cara bermain 3 tingkat kesulitan (Easy, Medium, Hard)?">
+        Level Easy, Medium, Hard
+      </button>
+      <button type="button" class="chip" data-prompt="Bagaimana cara menggunakan QR-Code dan fitur Web AR pada kartu?">
+        QR-Code &amp; Web AR
+      </button>
+    </div>
+
+    <div id="chatMessages" class="chat-messages">
+      <div class="message bot">
+        Halo! Selamat datang di ruang tanya-jawab <strong>Board Game Batik Nusantara</strong>.
+        Silakan ajukan pertanyaan mengenai filosofi batik, upacara adat, aturan main, atau fitur phygital (QR-Code &amp; Web AR).
+      </div>
+    </div>
+
+    <div id="statusNote" class="status-note">
+      Mode awal aktif. Hubungkan <code>API_ENDPOINT</code> di dalam skrip untuk terhubung ke layanan AI Gemini Anda.
+    </div>
+
+    <form id="chatForm" class="chat-form">
+      <input
+        id="chatInput"
+        class="chat-input"
+        type="text"
+        placeholder="Ketik pertanyaan Anda di sini..."
+        autocomplete="off"
+        required
+      />
+      <button id="sendBtn" class="send-btn" type="submit">Kirim</button>
+    </form>
+  </div>
+
+  <script>
+    // Ganti URL di bawah ini dengan endpoint backend perantara Anda (mis. Cloudflare Worker / Vercel / Apps Script).
+    // Biarkan kosong ("") untuk memakai jawaban bawaan awal tanpa memanggil API eksternal.
+    const API_ENDPOINT = "";
+
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chips = document.querySelectorAll(".chip");
+
+    function appendMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `message ${sender}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return div;
+    }
+
+    function getFallbackReply(promptText) {
+      const q = promptText.toLowerCase();
+      if (q.includes("sidomukti") || q.includes("dugderan")) {
+        return "Batik Sidomukti berasal dari tradisi batik klasik/Mataram dan sarat harapan kemakmuran serta kebaikan hidup, sedangkan Dugderan merupakan tradisi menyambut bulan Ramadan di Semarang. Untuk detail lengkap, pindai QR-Code pada Kartu Upacara Adat menuju situs web edukasi.";
+      }
+      if (q.includes("easy") || q.includes("medium") || q.includes("hard") || q.includes("level") || q.includes("bermain")) {
+        return "Permainan memiliki 3 tingkat kesulitan: Easy (10 Kartu Upacara Adat & 20 Kartu Batik, berakhir di daerah ke-3), Medium (15 Kartu Upacara Adat, 30 Kartu Batik & Kartu Aksi, berakhir di daerah ke-6), dan Hard (20 Kartu Upacara Adat, 40 Kartu Batik, Kartu Aksi & Kartu Nusantara, berakhir di daerah ke-9).";
+      }
+      if (q.includes("qr") || q.includes("ar") || q.includes("3d") || q.includes("audio")) {
+        return "Kartu Upacara Adat memiliki QR-Code di bagian belakang menuju situs web edukasi serta fitur Web AR (objek 3D .glb dan audio .mp3), sedangkan Kartu Batik mendukung Web AR audio untuk menyebutkan nama motif batik dan daerah asalnya.";
+      }
+      return "Terima kasih atas pertanyaannya! Saat ini widget berjalan dalam mode awal. Setelah API_ENDPOINT dihubungkan ke backend Gemini Anda, pertanyaan seputar budaya Nusantara dan Board Game Batik Nusantara akan dijawab secara dinamis.";
+    }
+
+    async function handleSend(text) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+
+      appendMessage(cleanText, "user");
+      chatInput.value = "";
+      sendBtn.disabled = true;
+
+      const thinkingBubble = appendMessage("Sedang menyiapkan jawaban...", "bot");
+
+      try {
+        if (!API_ENDPOINT) {
+          thinkingBubble.textContent = getFallbackReply(cleanText);
+        } else {
+          const response = await fetch(API_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: cleanText })
+          });
+
+          if (!response.ok) {
+            throw new Error("Gagal menghubungi server AI");
+          }
+
+          const data = await response.json();
+          thinkingBubble.textContent = data.reply || "Tidak ada balasan dari server.";
+        }
+      } catch (err) {
+        thinkingBubble.textContent =
+          "Maaf, terjadi kendala saat memuat jawaban. Silakan coba lagi beberapa saat lagi.";
+      } finally {
+        sendBtn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleSend(chatInput.value);
+    });
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        handleSend(chip.dataset.prompt);
+      });
+    });
+  </script>
+</body>
+</html>
